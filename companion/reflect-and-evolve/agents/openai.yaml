@@ -1,0 +1,4 @@
+interface:
+  display_name: "复盘协作流程"
+  short_description: "仅在要求跨任务总结、寻找重复流程或已授权的周期复盘中使用。单次纠错不启动。"
+  default_prompt: "请使用 $reflect-and-evolve，和我一起复盘协作流程。"

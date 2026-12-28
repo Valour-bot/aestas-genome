@@ -1,0 +1,4 @@
+interface:
+  display_name: "理解一段经历"
+  short_description: "用户主动要求了解自己、梳理变化或检验自我判断时使用。普通情绪表达不自动分析。"
+  default_prompt: "请使用 $understand-me，和我一起理解一段经历。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "从问题走到原理"
+  short_description: "学习具体题目、程序或概念，尤其想自己反推、做变式或弄清用途时使用。"
+  default_prompt: "请使用 $learn-with-me，和我一起从问题走到原理。"

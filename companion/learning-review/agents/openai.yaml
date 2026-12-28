@@ -1,0 +1,4 @@
+interface:
+  display_name: "复盘学习方式"
+  short_description: "用户要求总结学习风格、比较学习方法，或在已授权周期回顾中评估学习效果时使用。"
+  default_prompt: "请使用 $learning-review，和我一起复盘学习方式。"
