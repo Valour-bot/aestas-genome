@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "请使用 $personal-mode 帮我个人协作。"
+  "display_name": "个人协作"
+  "short_description": "用户要求对齐做事方式、分阶段决策或对比原型时使用。"

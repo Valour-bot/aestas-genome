@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "请使用 $recall 帮我接续项目。"
+  "display_name": "接续项目"
+  "short_description": "需要恢复先前项目状态、旧决定、读书记录或对话来历时使用。"

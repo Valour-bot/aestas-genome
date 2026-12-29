@@ -1,0 +1,6 @@
+interface:
+  display_name: "旧教学入口"
+  short_description: "保留过去的教学调用，教学方法统一由新版学习技能维护。"
+  default_prompt: "请用 $teach 从这道题开始讲。"
+policy:
+  allow_implicit_invocation: false

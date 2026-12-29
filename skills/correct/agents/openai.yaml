@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "请使用 $correct 帮我修复重复问题。"
+  "display_name": "修复重复问题"
+  "short_description": "排查反复出现的失误并提供可重跑的回归检查。按本次请求确定范围和深度。"

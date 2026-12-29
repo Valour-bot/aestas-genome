@@ -1,0 +1,4 @@
+interface:
+  display_name: "学习方法试验场"
+  short_description: "先小范围尝试新的讲解方式，依据独立作答和实际反馈判断去留。"
+  default_prompt: "请用 $learning-lab 和我试试当前候选教学方法。"

@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:"><title>Aestas · 个人工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1230px;background:#f4f4ed;color:#19372e;font:15px/1.65 "Microsoft YaHei",system-ui,sans-serif;padding:32px 5%}header,nav,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid #cbcec1;padding-bottom:18px}header strong{font: bold 31px Georgia;letter-spacing:-1px}small,.sub{color:#53685e;font-size:13px}h1{font-size:34px;letter-spacing:1px;margin:0}h2{font-size:19px;margin:0 0 14px}p{margin:5px 0 14px}.hero{background:#133f35;color:white;margin:28px 0;border-radius:20px;position:relative;overflow:hidden;padding:30px 34px}.hero p{color:#c8dfd2;max-width:72%;margin-bottom:0}.hero svg{position:absolute;right:0;top:0;height:100%;max-width:35%}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat,article,.panel{background:#fff;border-radius:16px;border:1px solid #d8ddd3;padding:20px}.stat{cursor:pointer;text-align:left;color:inherit;font:inherit}.stat:hover,.stat:focus{border-color:#548775}.stat b{display:block;font:36px Georgia;margin:4px 0 6px}nav{justify-content:flex-start;margin:22px 0;gap:6px}nav button{font:inherit;color:inherit;border:none;background:transparent;border-radius:30px;padding:8px 18px;cursor:pointer}nav button[aria-selected=true]{background:#193f33;color:white}input{font:inherit;padding:8px 14px;background:#fff;border:1px solid #bccbbc;border-radius:10px;max-width:100%}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.line{border-top:1px solid #e3e8df;padding:14px 0}.line>div{flex:1;min-width:150px}i{font-size:12px;background:#e5f1e7;border-radius:8px;font-style:normal;padding:4px 9px}i.alt{background:#fff0cc;color:#755413}pre,code{overflow-wrap:anywhere;white-space:pre-wrap;font:13px/1.7 Consolas,monospace;background:#f1f4ee;padding:10px;border-radius:8px;display:block}details{margin-top:10px}summary{color:#376552;cursor:pointer}.panel{margin:14px 0}footer{margin-top:24px;color:#53685e;font-size:12px}strong{overflow-wrap:anywhere}button:focus-visible{outline:2px solid #c38b25}.meter{height:6px;background:#dce9dd;border-radius:6px;margin:14px 0}.meter div{height:100%;background:#477d67;border-radius:6px}@media(max-width:715px){body{padding:20px 4%}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.hero{padding:20px}.hero p{max-width:100%}.hero svg{display:none}h1{font-size:24px}nav button{padding:6px 11px}.stat,article,.panel{padding:14px}}
+</style>
+<header><strong>✳ Aestas</strong><small id="stamp"></small></header>
+<div class="hero"><h1>个人记忆与技能</h1><p id="lead"></p><svg viewBox="0 0 305 170" fill="none"><g stroke="#7dbba1" opacity=".65"><ellipse cx="158" cy="86" rx="125" ry="43" transform="rotate(28 158 86)"/><ellipse cx="158" cy="86" rx="125" ry="43" transform="rotate(-26 158 86)"/><circle cx="158" cy="86" r="74"/></g><g fill="#f7c66a"><circle cx="158" cy="86" r="15"/><circle cx="230" cy="44" r="5"/><circle cx="82" cy="66" r="6"/></g></svg></div>
+<section class="stats" id="stats"></section><nav id="nav"></nav><main id="main"></main><footer>本机快照 · 只显示统计和学习清单，不嵌入聊天原文。展开条目查看说明，刷新索引后重新打开此页。</footer>
+<script>
+const data=__PAYLOAD__, el=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const names=['概览','技能','记忆来源','实验','书签','版本与迁移'],s=data.skills,ok=s.filter(x=>x.state=='same').length,total=data.counts.reduce((x,y)=>x+y.records,0);
+const states={same:'与发行版一致',incoming:'可更新',local:'本地已改',missing:'未安装',conflict:'需核对'};
+const tag=(x,b=false)=>'<i class="'+(b?'alt':'')+'">'+esc(x)+'</i>';
+const row=(x,y,z='')=>'<div class="line"><div><strong>'+esc(x)+'</strong><div class="sub">'+esc(y)+'</div></div>'+z+'</div>';
+const panel=(title,body)=>'<article><h2>'+esc(title)+'</h2>'+body+'</article>';
+const cmd=s=>'<code>'+esc(data.cmd+' '+s)+'</code>';
+el('stamp').textContent='本地工作台　/　'+data.time;
+el('lead').textContent='本机 '+data.installed+' 个技能，'+ok+' 个与发行版一致。'+(data.syncText||'尚未核对远端。');
+el('stats').innerHTML=[['已安装技能',data.installed,'仓库收录 '+s.length+' 个',1],['可检索片段',total,data.counts.length+' 种来源',2],['试用中的方法',data.lab.filter(x=>x.stage=='试用').length,'逐条验证和采纳',3],['未结书签',data.book.length,'未见后续的学习问题',4]].map(([a,b,c,d])=>'<button class="stat" data-go="'+d+'">'+a+'<b>'+b.toLocaleString()+'</b><small>'+c+'</small></button>').join('');
+el('nav').innerHTML=names.map((n,i)=>'<button data-go="'+i+'">'+n+'</button>').join('');
+const sources=()=>data.counts.map(t=>row(t.channel,t.threads+' 个会话或页面 · '+t.unique_texts+' 种不同文本',tag(t.records+' 条'))+'<div class="meter"><div style="width:'+100*t.records/Math.max(total,1)+'%"></div></div>').join('')||'尚未建立索引';
+const lab=()=>data.lab.map(t=>row(t.name,t.id+' '+(t.measure||'需结合真实学习证据'),tag(t.stage,t.stage=='试用'))).join('')||'暂无试验';
+const book=()=>data.book.map(t=>row(t.question,t.topic+' · '+t.saved,tag(t.state=='shown'?'已提示':'留待继续'))).join('')||'暂无未结书签';
+const versions=()=>data.log.map(t=>row(t.slice(8),t.slice(0,8))).join('');
+function view(n){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.go===n)));
+ let h='';
+ if(n===0)h='<div class="grid">'+panel('索引覆盖',sources())+panel('接着上次',book())+panel('教学实验',lab())+panel('版本记录',versions())+'</div>';
+ if(n===1)h='<section class="panel"><div class="row"><h2>技能清单</h2><input id="filter" placeholder="搜索名称或用途" aria-label="搜索技能"></div><div id="list"></div></section>';
+ if(n===2)h=panel('本机实际读到的内容',sources()+'<p>只统计有可用文字的会话。去除完全重复的片段需要结合来源，引用和改写仍须人工判断。未导入的来源不计入。</p><p>'+esc(data.report)+'</p>'+cmd('search "过渡矩阵"')+cmd('refresh')+'<p>导入路径与受支持格式见仓库 README。不会登录或抓取其他账号。</p>');
+ if(n===3)h=panel('方法试验',lab()+'<p>试用不等于采纳。需要不同任务的独立表现和迁移证据。出现反例时先保留分歧，负面实验也保留原因。</p>'+cmd('lab-list'));
+ if(n===4)h=panel('学习书签',book()+'<p>这里只列出未关闭问题。回到聊天里说“继续这个问题”“先留着”或“已经解决”，由学习书签技能处理。</p>');
+ if(n===5)h=panel('版本与同步',versions()+cmd('status')+cmd('daily')+'<p>'+esc(data.details)+'</p>')+'<div class="panel"><h2>迁移到另一台电脑</h2><p>先导出到你信任的加密磁盘。下面的 ZIP 包含私人数据，不上传 GitHub。默认不含聊天索引。</p>'+cmd('export E:/private.zip')+cmd('restore E:/private.zip E:/preview')+'<p>恢复到新目录供核对，不覆盖现有笔记。激活步骤见仓库文档。</p></div>';
+ el('main').innerHTML=h;
+ if(n===1){function render(){const q=el('filter').value.toLowerCase();el('list').innerHTML=s.filter(t=>(t.name+t.desc).toLowerCase().includes(q)).map(t=>row(t.name,t.desc,tag(states[t.state],t.state!='same'))+'<details><summary>查看规则 · '+esc(t.area)+'</summary><pre>'+esc(t.body)+'</pre></details>').join('')||'没有匹配的技能'}el('filter').oninput=render;render()}
+}
+document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b)view(+b.dataset.go)});view(0)
+</script></html>

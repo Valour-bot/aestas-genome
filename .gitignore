@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.db*
+*.sqlite*
+*.zip
+*.jsonl
+*.log
+.env*
+private-reviews/
+imports/
+backups/
+settings.json

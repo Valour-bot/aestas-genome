@@ -1,0 +1,177 @@
+{
+  "format": 1,
+  "skills": {
+    "knowledge-tree": {
+      "area": "companion",
+      "files": {
+        "SKILL.md": "08781eb91ed74aa6a9e5af6df942b3beb76a6d99c43bf9c233a6231e09b5b22f",
+        "agents/openai.yaml": "5377c996f8b91182e1dfc77060309c19883ebe0bd36b84e82cf833537305960e"
+      }
+    },
+    "learn-with-me": {
+      "area": "companion",
+      "files": {
+        "SKILL.md": "96a2cb4db1afc4631a67b2ac7429b99d687fb238ed3324a3efc5b43fcf04e759",
+        "agents/openai.yaml": "d37adb87b3a4c546033d46d47de132c8b54db31586315d48a49d3987c07c12b0"
+      }
+    },
+    "learning-review": {
+      "area": "companion",
+      "files": {
+        "SKILL.md": "318dd6338bd7cfb2748f2ec3d0473905e7af282da2d7240b6176bc090427cf61",
+        "agents/openai.yaml": "586c2673cf174d7bfe13a7d08649bca549bd902e18840fbfd5e57f418b8374ee",
+        "references/evidence.md": "90f581f838de02427b27035480f1d1e72a3cd45997891d89d458b4cf59d976ee"
+      }
+    },
+    "reflect-and-evolve": {
+      "area": "companion",
+      "files": {
+        "SKILL.md": "edefe641f476c0196873982f87aefebd7389793eeee7f7300e2499dacb3184bd",
+        "agents/openai.yaml": "d3a69a2dffb111db9685a74b44da83e6f4bd6d79dae0886839dc93ed5b203438",
+        "references/usage.md": "1e7cbf9e57b555ce89dfddd5c213392c43dcfb85f1150d1b56943d25cac282d3",
+        "scripts/journal.py": "5b447550d466a94bad1638fb64d2831a2eabde910135299090c213a4a2085e41"
+      }
+    },
+    "think-with-me": {
+      "area": "companion",
+      "files": {
+        "SKILL.md": "9971b0df2f3809d77cc53aa00deff3cb78170e5c582a60d625ffa5a845ec6b9c",
+        "agents/openai.yaml": "3452ced5c01e510f49521de7c6d9b5d66ca562858aafb1173084e763f5bd07a8"
+      }
+    },
+    "understand-me": {
+      "area": "companion",
+      "files": {
+        "SKILL.md": "d9cdb4e02b29938fb87fb0d4b8bdcda353f76a8f66d879323c374e7ca2f5f8dc",
+        "agents/openai.yaml": "4ab8e03794e2c65f75dbf7d594e1b26e8851f49ddee1e52d197fccccb787aed5"
+      }
+    },
+    "automate-me": {
+      "area": "skills",
+      "files": {
+        "LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+        "SKILL.md": "da479ac8f6a20119ae6b60c737df10faabea1e96b2a42ac2ed48db03ee0b7062",
+        "agents/openai.yaml": "b4d26f7fcbd5cdf9b9c32c3ee79b0f97016b7a23bb54dd004a5288950dc544ea",
+        "references/automate-me.md": "ffdb2db6d56b29518f50837d4e5d9194034bb3a767d77eb76efe82351ab1489c",
+        "references/eval.md": "196940939bf05151705705e333ef73e12beabe8c362f4a4593aa69fe6705cb9f",
+        "references/pstack.json": "a673613c90ec374e84f60e267208fbb295e759ed86f789045e90af22ce4fc015",
+        "references/unslop.md": "2b823fd069e031c1420180be8e0d4f5e2fd25bf2c428049e5c835c59a489b5e0"
+      }
+    },
+    "correct": {
+      "area": "skills",
+      "files": {
+        "LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+        "SKILL.md": "bf20a864203b91d8e3ed74a1b32f3d977a19aaab738529733bea033f67a7b36d",
+        "agents/openai.yaml": "5b3a0348dabfd9c9621cfd50596d2e9682216653360dd8b6c35562d456aadd70",
+        "references/correct.md": "e347045d00c967a0b831ef883cc6ac79d21329aa10b5968637df95de7febf0ba",
+        "references/pstack.json": "db093ecea1d6e5c6920ca6af425b299c9e449a3a4f6449ba86dd2236ecefcba5"
+      }
+    },
+    "personal-mode": {
+      "area": "skills",
+      "files": {
+        "LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+        "SKILL.md": "8c121d46c87aea52cd0af77018260097c275744782084cac9951114cbf7fd4cb",
+        "agents/openai.yaml": "b77f1da863fd2b84c0269c7491b8c4dd632a44d8a90c97a1c5399d8d4dd64d5a",
+        "references/in-your-own-words.md": "fa8ba74e27d7be371dc270ec78bbf816411477d0dfab185356c861ac8dd413ad",
+        "references/pstack.json": "ff41a3fbbdaa23d39b9478f18ad192c46f71192c4f86f8bc957ff2c36e7b00e9",
+        "scripts/check.py": "f592f93c4868189fd363d21e1c3f9ed273d8f41b3639143cf1ab14b137d5887d"
+      }
+    },
+    "recall": {
+      "area": "skills",
+      "files": {
+        "LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+        "SKILL.md": "bbe591e46663e8dbcd59ed2cd0e78bea1c7d56c8f52351a5435f143832865f2b",
+        "agents/openai.yaml": "6d226ffc9ef0a8233af6d9d7b536dd4023e065a316ec25c82fb14c14e2888659",
+        "references/pstack.json": "b77c74c45ec6eff39a774a65445abf13a007d3ad5acd4b7d4cdbe8350c0e859c",
+        "references/recall.md": "1f4eda450650a7bd3948f44489a94f6c692f6a14ab9ce56ab9ed6f60c50e2258"
+      }
+    },
+    "reflect": {
+      "area": "skills",
+      "files": {
+        "LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+        "SKILL.md": "a3e5328df0d6ef5cd1012091acd0941421071f1104ffd802cced79da3738c569",
+        "agents/openai.yaml": "edc7ba7a3453dc664f2e06abb3f1a79dbd419c3871fd753b77420095af7e6114",
+        "references/pstack.json": "cb09c4e97c65b09c10bdfdfee0937ec68f6943792bd7a2a753b65b3e21d00166",
+        "references/reflect.md": "6f6952f91514dc86257830da93a446c732a1af906f6acd5e5783dc587a29031e"
+      }
+    },
+    "study-bookmarks": {
+      "area": "skills",
+      "files": {
+        "SKILL.md": "698fecc3ad499b56dd47a1d6fb54c57cd4644bc4edfc465a2069f227ae8711d4",
+        "agents/openai.yaml": "13a759ffe1ba97355e71047d8a308f35a6f6a8e9b3ccc7e2d56d545b1d3ccbea",
+        "scripts/bookmarks.py": "6ac2e9f791feaedcb935eee155ccb7b62f7b071ec34cd9995daaf030fe3556d5"
+      }
+    },
+    "teach": {
+      "area": "skills",
+      "files": {
+        "LICENSE": "bc957ca6bee02792566a1a028d105e02e247c6e77cf057061674273da77b200e",
+        "SKILL.md": "d17f6643393eb1d350dd86c10a8369a8c80296a49ff433992f0e8b5804764165",
+        "agents/openai.yaml": "d0f5c7161abcec387041ae9d16a5e04ebe5e2540d7bd088a5f254507edde6174",
+        "references/how.md": "23d5cc79a449b9838242e7af5563aa8a4f0417bab136bbcc054b4bebc7284680",
+        "references/pstack.json": "bd17c1118a2395c63720c7adbaad1550e9ebfaf8fc4b07e1a6f0a664c055c84a",
+        "references/teach.md": "2c17f3c0a79536ca2fa3c20983def027ffd8abb4063d9bb3c97778b77557600d",
+        "references/why.md": "6b65b3180f1f1bd3b696d7933daf900747410c82931d220a3f57a98addb1c0fd"
+      }
+    },
+    "learning-lab": {
+      "area": "experiments",
+      "files": {
+        "SKILL.md": "d341c3c8c2e6655c813d90f1923da3bbce5ac36359d9a82bdd8c2575d61defc0",
+        "agents/openai.yaml": "f89620b6d81293381a9a4e0de1e646e3f5149aa65cd14517306e8eb4c69ea8d9"
+      }
+    },
+    "good-learning": {
+      "area": "external",
+      "files": {
+        "delivery.md": "843b8f41012a6da9a431ecb0ea871247e18d462d8842abb75d7bfc66576a39ac",
+        "LICENSE": "ab76adc704d07a340163e889281a3946b368e02b4040d3ae83cd2766af555b92",
+        "README.md": "64622375eecf7170891c40808a39eea74afd212cf772177e7845ed17ed9b0105",
+        "requirements.txt": "eba706c9d68de87a8b421685604dbbdd6036cb833ed57c4000b1921413cdef41",
+        "SKILL.md": "a96247fff46ca44a418a58864ed7260889396223a475e43331c8527ad1aa2df9",
+        "references/daily-study.md": "49588860599294c7af096afa6999e4326c6e4466f2b0225d205d794645095ed0",
+        "references/latex-export.md": "f61dc794e83d5dd355171be54e13036fd4e7be510af1894e06728748a6ff683c",
+        "references/prepare-and-plan.md": "f07351cf896d7dc4aae4114ede0da3ca13d79a3392478247e90e8f925f944c99",
+        "references/source-search.md": "79bf2b722a50adc59d0446faee60a58a3b6954abafa77b227a14403d79a6863d",
+        "references/visual-map-design.md": "d64e87d9c3424bfdf4e837255b7412bb7c91a573323bf518d964dacccf63e0ab",
+        "scripts/compile_study_pdf.py": "3a41e2df1129ad49d3712f7ffa6e9a0b759bbdf19f85b0c2ecf037fc7dce61c4",
+        "scripts/render_study_pdf.py": "a36590a119eabaa16167e4740065cb058ec9926e4d8d77fbfe707d3a0dd5afe5",
+        "scripts/render_summary_map.py": "79476c6fa9bf6354df7c9ba3d515dc966cc4c24ffa55f782f90cfaecf6e9ef63"
+      }
+    },
+    "lieflat-less-ai-tone": {
+      "area": "external",
+      "files": {
+        "DETECT.md": "ca1fb1979c0344d9bb1ec4ecd1ae0719f4c808f473c2a8284ab768c710966d61",
+        "LICENSE": "e4f5e51b1851ab7ab1146d4285b50ca7065a9797bc58c321bb3d793daa0a99f6",
+        "README.en.md": "3db9290136c0897181d5a88a6465d4be1dd8f5a0e2d87a4d637be23eee62ae9e",
+        "README.md": "b68377cbd553e31b1e450bd8340cf7f6cc85656b362967fb5d049a628008c642",
+        "RESEARCH.en.md": "c99e6b3a26166ff516c3e1f4d735f583e8181fd2d5a9e795d55ea360ff993986",
+        "RESEARCH.md": "89d27fda5f5bf6c29820669459285ef696bbe8c025a4fa78ad74ca84029055b4",
+        "review.md": "8726a7f6d2faf818b1ea7e490ed57a267b3390292b542f7bab12afdbd0b7a991",
+        "revise.md": "14b704caa02365f44f5ce5f27e6486f5ad724aac55b4aae93d020d26779b11e0",
+        "SKILL.md": "edd8fc804a6c33cfb6ca689a53d9e5135067b18f1aa2623b1a3dfbd54b520dbd",
+        "references/semantic-criteria.md": "bdb00c7452c407853968e8ecbf7fdc7d7529971cf0656beb552f4c1167b79638",
+        "scripts/check-structure.py": "287fc3bbc8299bdadb1b9ad660b3c3b7ed6a030259b3398bb05bc23cc0b9a7ec",
+        "scripts/check-translationese.py": "09233c35e5f2e341f301265482a1a3e124dcd32d312102d86447f0c5bc0667bf",
+        "scripts/compare-human-ai.py": "aca850a2a2ee56b7469c4327ef37105708e590fe744004f16672f81acbdde701",
+        "scripts/detect.py": "0f5c4fede3c11a574c2394f7a8470ef6cb70777ea32eb407bb1c837dd0d9ec6a",
+        "scripts/report.py": "77dea89bac8a27d42e75d700e9fd0237906d85fa09d528db8a5cad2e3149795c"
+      }
+    },
+    "adaptive-learning-mentor": {
+      "area": "learning",
+      "files": {
+        "SKILL.md": "9e66b702030e00995473799d1f03597a12501d671221823b24ab6f5957107416",
+        "references/practice-and-interaction.md": "75abc9be4d3ec63f8ff9fe6964e051a9faf44d669cc7a9ef3343afddbb09c99f",
+        "references/progress-and-assessment.md": "b22a29ac12f3ae7ffe2ba2a9a6948aa1e14cd48c23de1d73b21358e757b90f81",
+        "references/resources-and-terminology.md": "5a35b3221b155c2e5e0ca93be66a6077f4d779768e165038fd74f25cc72c5c14"
+      }
+    }
+  }
+}

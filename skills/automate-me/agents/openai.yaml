@@ -1,0 +1,4 @@
+"interface":
+  "default_prompt": "请使用 $automate-me 帮我提炼个人偏好。"
+  "display_name": "提炼个人偏好"
+  "short_description": "根据获准的历史对话建立或更新协作偏好，处理跨任务回顾。"

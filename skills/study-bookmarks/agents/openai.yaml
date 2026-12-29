@@ -1,0 +1,4 @@
+interface:
+  display_name: "学习书签"
+  short_description: "记住主动搁置的知识点，下次学到相关内容时轻轻提醒一次。"
+  default_prompt: "请用 $study-bookmarks 看看还有哪些问题留着没继续。"

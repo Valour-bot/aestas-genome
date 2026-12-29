@@ -1,0 +1,6 @@
+"interface":
+  "default_prompt": "请使用 $reflect 帮我复盘本次经验。"
+  "display_name": "复盘本次经验"
+  "short_description": "复盘已完成的任务并给已有技能提出最小修改建议。按本次请求确定范围和深度。"
+policy:
+  allow_implicit_invocation: false

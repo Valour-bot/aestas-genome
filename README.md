@@ -1,4 +1,8 @@
-# Skills
+# Aestas · Skills
+
+[安装、同步、记忆迁移与 MCP 权限](hub/guide.md) · [技能清单](manifest.json) · [变更记录](CHANGELOG.md)
+
+日常交流和学习方法在 companion，工程协作和书签在 skills，试验项在 experiments，独立导师在 learning。external 包含可选第三方组件，需遵守子目录许可证。仓库不分发个人记忆。
 
 一个持续维护的 AI Skills 集合，涵盖学习、工程、软件开发和知识管理。
 
