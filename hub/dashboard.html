@@ -18,7 +18,18 @@ el('lead').textContent='本机 '+data.installed+' 个技能，'+ok+' 个与发�
 el('stats').innerHTML=[['已安装技能',data.installed,'仓库收录 '+s.length+' 个',1],['可检索片段',total,data.counts.length+' 种来源',2],['试用中的方法',data.lab.filter(x=>x.stage=='试用').length,'另有 '+data.lab.filter(x=>x.stage==='暂存').length+' 条暂存',3],['保留记录',data.book.length,'含兴趣和待核对线索',4]].map(([a,b,c,d])=>'<button class="stat" data-go="'+d+'">'+a+'<b>'+b.toLocaleString()+'</b><small>'+c+'</small></button>').join('');
 el('nav').innerHTML=names.map((n,i)=>'<button data-go="'+i+'">'+n+'</button>').join('');
 const sources=()=>data.counts.map(t=>row(t.channel,t.threads+' 个会话或页面 · '+t.unique_texts+' 种不同文本',tag(t.records+' 条'))+'<div class="meter"><div style="width:'+100*t.records/Math.max(total,1)+'%"></div></div>').join('')||'尚未建立索引';
-const lab=()=>data.lab.map(t=>row(t.name,t.id+' · '+(t.measure||'需结合真实学习证据'),tag(t.stage,t.stage=='试用'))+(t.proposal?'<details><summary>查看做法、依据和停止条件</summary><p>'+esc(t.proposal)+'</p><p>依据　'+esc(t.why||'待补充')+'</p><p>停止条件　'+esc(t.stop||'待补充')+'</p><small>独立表现记录 '+esc(t.verified)+' 条</small></details>':'')).join('')||'暂无试验';
+const measured=()=>row(data.vectors.model||'关键词检索',data.vectors.state==='ready'?data.vectors.chunks+' 段 · 最近新增 '+data.vectors.texts+' 条':'本地模型不可用，使用关键词')+
+ Object.entries(data.bench).map(([k,m])=>row(({exact:'逐字',lexical:'关键词',semantic:'语义',hybrid:'混合'})[k],
+ '第一条命中 '+m.first+'/'+m.n+' · 前五命中 '+m.five+'/'+m.n+' · 进程累计峰值 '+m.peak_MB+' MB',tag(m.median_ms+' ms'))).join('')+
+ '<p>本机小样本，耗时为热查询中位数，峰值含前面各轮。模型加载另计。</p>';
+const comparisons=()=>data.comparisons.map(c=>row(c.id,c.simulations+' 条模拟已排除',tag(c.advice))+
+ c.scopes.map(a=>row(a.scope,a.pairs+' 对 · '+a.incomplete+' 未配齐',tag(a.eligible?'符合条件':'待核对'))+
+ (a.pairs?'<p>新方法减旧方法　正确率 '+Math.round(a.delta.passed*100)+' 个百分点 · '+a.delta.seconds+' 秒 · 费力程度 '+a.delta.effort+'</p>':'')).join('')).join('')+cmd('lab-compare');
+const watchInfo=()=>row('最近巡检',data.run.time?new Date(data.run.time).toLocaleString():'尚未运行',tag(data.queued.length+' 项排队'))+
+ row('上次变更',Object.keys(data.watch.changes||{}).length+' 个文件 · '+(data.watch.snapshot||'尚无快照'))+
+ Object.entries(data.watch.checks||{}).filter(([k,v])=>v!=='ok').map(([k,v])=>row(k,v)).join('')+
+ (data.error.time?row('上次错误记录',data.error.time+' · '+data.error.command+' · '+data.error.error):'');
+const lab=()=>data.lab.map(t=>row(t.name,t.id+' · '+(t.stage==='条件采纳'?'限于 '+t.decision+' · ':'')+(t.measure||'需结合真实学习证据'),tag(t.stage,t.stage=='试用'))+(t.proposal?'<details><summary>查看做法、依据和停止条件</summary><p>'+esc(t.proposal)+'</p><p>依据　'+esc(t.why||'待补充')+'</p><p>停止条件　'+esc(t.stop||'待补充')+'</p><small>独立表现记录 '+esc(t.verified)+' 条</small></details>':'')).join('')||'暂无试验';
 const groups={open:'留待继续',shown:'已提示',candidate:'待核对',someday:'有空再看',done:'已处理',mute:'已静默'};
 const active=t=>['open','shown'].includes(t.state);
 const book=(list=data.book.filter(active),full=false)=>list.map(t=>row(t.question,t.topic+' · '+t.saved,tag(groups[t.state]||t.state,t.state==='candidate'))+(full?'<p>'+esc(t.action||'遇到相关问题时再接着看。')+'</p><details><summary>为什么保留 · '+esc(t.source)+'</summary><p>'+esc(t.reason||'手工登记，尚无额外判断。')+'</p><small>编号 '+esc(t.id)+'</small></details>':'')).join('')||'这一组暂无记录';
@@ -29,10 +40,10 @@ function view(n){
  let h='';
  if(n===0)h='<div class="grid">'+panel('索引覆盖',sources())+panel('接着上次',book())+panel('教学实验',lab())+panel('版本记录',versions())+'</div>';
  if(n===1)h='<section class="panel"><div class="row"><h2>技能清单</h2><input id="filter" placeholder="搜索名称或用途" aria-label="搜索技能"></div><div id="list"></div></section>';
- if(n===2)h=panel('本机实际读到的内容',sources()+'<p>只统计有可用文字的会话。去除完全重复的片段需要结合来源，引用和改写仍须人工判断。未导入的来源不计入。</p><p>'+esc(data.report)+'</p>'+cmd('search "过渡矩阵"')+cmd('refresh')+'<p>导入路径与受支持格式见仓库 README。不会登录或抓取其他账号。</p>');
- if(n===3)h=panel('方法试验',lab()+'<p>试用不等于采纳。需要不同任务的独立表现和迁移证据。出现反例时先保留分歧，负面实验也保留原因。</p>'+cmd('lab-list'));
+ if(n===2)h=panel('检索实测',measured())+panel('本机实际读到的内容',sources()+'<p>只统计有可用文字的会话。去除完全重复的片段需要结合来源，引用和改写仍须人工判断。未导入的来源不计入。</p><p>'+esc(data.report)+'</p>'+cmd('search "过渡矩阵"')+cmd('refresh')+'<p>导入路径与受支持格式见仓库 README。不会登录或抓取其他账号。</p>');
+ if(n===3)h=panel('对照结果',comparisons())+panel('方法试验',lab()+'<p>试用不等于采纳。需要不同任务的独立表现和迁移证据。出现反例时先保留分歧，负面实验也保留原因。</p>'+cmd('lab-list'));
  if(n===4)h=panel('保留记录','<p>优先接上当前问题。兴趣和待核对项不会触发提醒。未见后续不代表没学会。</p><nav id="shelf">'+tabs.map(([name,fn],i)=>'<button data-kind="'+i+'">'+name+' '+data.book.filter(fn).length+'</button>').join('')+'</nav><div id="entries"></div>');
- if(n===5)h=panel('版本与同步',versions()+cmd('status')+cmd('daily')+'<p>'+esc(data.details)+'</p>')+'<div class="panel"><h2>迁移到另一台电脑</h2><p>先导出到你信任的加密磁盘。下面的 ZIP 包含私人数据，不上传 GitHub。默认不含聊天索引。</p>'+cmd('export E:/private.zip')+cmd('restore E:/private.zip E:/preview')+'<p>恢复到新目录供核对，不覆盖现有笔记。激活步骤见仓库文档。</p></div>';
+ if(n===5)h=panel('自动巡检',watchInfo())+panel('版本与同步',versions()+cmd('status')+cmd('daily')+'<p>'+esc(data.details)+'</p>')+'<div class="panel"><h2>迁移到另一台电脑</h2><p>先导出到你信任的加密磁盘。下面的 ZIP 包含私人数据，不上传 GitHub。默认不含聊天索引。</p>'+cmd('export E:/private.zip')+cmd('restore E:/private.zip E:/preview')+'<p>恢复到新目录供核对，不覆盖现有笔记。激活步骤见仓库文档。</p></div>';
  el('main').innerHTML=h;
  if(n===4){
  const filter=i=>{el('entries').innerHTML=book(data.book.filter(tabs[i][1]),true);document.querySelectorAll('#shelf button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.kind===i)))};

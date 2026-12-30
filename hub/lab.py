@@ -1,5 +1,6 @@
 import json,re,sqlite3,uuid
 from memory import DATA,PRIVATE,now,sensitive
+import evaluation
 def trials():
     DATA.mkdir(parents=True,exist_ok=True)
     db=sqlite3.connect(DATA/'trials.sqlite')
@@ -8,6 +9,7 @@ def trials():
         CREATE TABLE IF NOT EXISTS trial(id TEXT PRIMARY KEY,name TEXT,proposal TEXT,measure TEXT,stage TEXT);
         CREATE TABLE IF NOT EXISTS evidence(id TEXT,task TEXT,kind TEXT,outcome TEXT,stamp TEXT,PRIMARY KEY(id,task));
         CREATE TABLE IF NOT EXISTS changes(id TEXT,was TEXT,stage TEXT,reason TEXT,stamp TEXT);""")
+    db.executescript(evaluation.SCHEMA)
     return db
 def new(db,name,proposal,measure):
     if any(not s.strip() or len(s)>300 or sensitive.search(s) for s in (name,proposal,measure)):raise ValueError('short non-sensitive text required')
@@ -20,11 +22,17 @@ def record(db,key,task,kind,outcome):
         if not db.execute('SELECT 1 FROM trial WHERE id=?',(key,)).fetchone():raise ValueError('unknown trial')
         db.execute('INSERT INTO evidence VALUES(?,?,?,?,?)',(key,task,kind,outcome,now()))
 def decide(db,key,stage,reason):
-    if stage not in ('采纳','停用','试用','休眠') or not reason.strip():raise ValueError('decision and reason required')
+    if stage not in ('采纳','停用','试用','休眠','条件采纳') or not reason.strip():raise ValueError('decision and reason required')
     with db:
         old=db.execute('SELECT stage FROM trial WHERE id=?',(key,)).fetchone()
         if not old:raise ValueError('unknown trial')
         kinds=[e[0] for e in db.execute('SELECT kind FROM evidence WHERE id=?',(key,))]
+        if stage=='条件采纳':
+            metrics=evaluation.report(db,key)
+            if old[0]!='试用' or metrics['advice']!='可条件采纳' or reason not in metrics['eligible']:
+                raise ValueError('supply the exact qualifying scenario')
+        if stage=='采纳' and db.execute("SELECT 1 FROM sample WHERE id=? AND source='real'",(key,)).fetchone():
+            raise ValueError('paired trials require a scoped decision')
         if stage=='采纳' and old[0]!='试用':raise ValueError('trial must be active')
         if stage=='采纳' and (sum(k in ('independent','transfer') for k in kinds)<2 or 'transfer' not in kinds or 'counter' in kinds):raise ValueError('need independent evidence, transfer and no unresolved counterexample')
         db.execute('UPDATE trial SET stage=? WHERE id=?',(stage,key))
@@ -59,6 +67,6 @@ def stage(db,name,proposal,measure,why,stop,*,today=None):
     return key
 
 def queue(db):
-    return [dict(r) for r in db.execute('''SELECT t.*,p.why,p.stop,p.week,
+    return [dict(r) for r in db.execute('''SELECT t.*,(SELECT reason FROM changes c WHERE c.id=t.id ORDER BY c.rowid DESC LIMIT 1) AS decision,p.why,p.stop,p.week,
         (SELECT count(*) FROM evidence e WHERE e.id=t.id AND e.kind IN ('independent','transfer')) AS verified
         FROM trial t LEFT JOIN pending p ON p.id=t.id ORDER BY t.rowid DESC''')]

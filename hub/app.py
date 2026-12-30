@@ -7,6 +7,7 @@ from lab import trials,overview,new,record,decide
 from release import daily,audit
 from shelf import dashboard_items,handle
 from lab import stage,queue
+import retrieval,monitor,evaluation
 
 def read(p):
     return json.loads(p.read_text('utf8')) if p.exists() else {}
@@ -23,6 +24,9 @@ def dashboard(out):
     data=dict(installed=sum(1 for p in SKILLS.glob('*/SKILL.md') if not p.parent.name.startswith('.')),skills=skills,lab=overview(),counts=counts(db),book=dashboard_items(db),time=datetime.now().strftime('%Y-%m-%d %H:%M'),log=log,cmd='python "'+str(ROOT/'hub/app.py')+'"',
       syncText={'aligned':'GitHub 主分支与本地仓库一致。','review':'远端版本有差异，等待核对。','updated':'已安装核准版本。','published':'已发布。','offline or blocked':'远端检查未完成。'}.get(sync.get('sync'),''),details=json.dumps(sync,ensure_ascii=False),
       report='最近一次扫描 · 更新 {} 个文件，跳过未变 {} 个，异常 {} 个。'.format(info.get('updated',0),info.get('unchanged',0),len(info.get('errors',[]))))
+    data.update(watch=read(DATA/'watch.json').get('last',{}),run=read(DATA/'watch-run.json'),
+        error=read(DATA/'monitor-error.json'),queued=[k for k in ('publish-head','approved-head') if (DATA/k).exists()],
+        vectors=read(DATA/'vectors.json'),bench=read(DATA/'benchmark.json'),comparisons=evaluation.review(trials()))
     db.close()
     html=(ROOT/'hub/dashboard.html').read_text('utf8').replace('__PAYLOAD__',json.dumps(data,ensure_ascii=False).replace('<',r'\u003c'))
     out=Path(out)
@@ -34,6 +38,7 @@ def scan():
     db=connect()
     try:
         info=refresh(db)
+        info["vectors"]=retrieval.index(db)
         save(DATA/'refresh.json',info)
         return info
     finally:db.close()
@@ -45,14 +50,22 @@ def cli(cmd='status',*args):
     if cmd=='status':return dict(skills=status(),sync=read(DATA/'sync.json'),sources=counts(connect()))
     if cmd=='refresh':return scan()
     if cmd=='daily':
-        stats=scan()
         sync=daily()
+        stats=scan()
+        stats['skills']=monitor.scan()
+        stats['review']=evaluation.review(trials())
         out=dashboard(os.getenv('AESTAS_PAGE') or SETTINGS.get('page') or DATA/'dashboard.html')
         return dict(scan=stats,sync=sync,page=out)
     if cmd=='render':return dashboard(os.getenv('AESTAS_PAGE') or SETTINGS.get('page') or DATA/'dashboard.html')
     if cmd=='dashboard':return dashboard(args[0] if args else DATA/'dashboard.html')
-    if cmd=='search':
-        return search(connect(),args[0],list(args[1:]) or sorted(set(x[0] for x in roots())),5,'any')
+    if cmd=='model-setup':retrieval.download();return retrieval.index(connect())
+    if cmd=='index':return retrieval.index(connect())
+    if cmd=='lab-sample':return evaluation.observe(trials(),*args)
+    if cmd=='lab-compare':return evaluation.report(trials(),*args) if args else evaluation.review(trials())
+    if cmd in ('search','search-exact','search-terms'):
+        sources=list(args[1:]) or sorted(set(x[0] for x in roots()))
+        if cmd=='search-exact':return search(connect(),args[0],sources,5,'any')
+        return retrieval.find(connect(),args[0],sources,mode='lexical' if cmd=='search-terms' else 'hybrid')
     if cmd=='forget':return forget(connect(),*args)
     if cmd=='install':return install(list(args))
     if cmd=='rollback':return rollback(*args)
@@ -66,7 +79,8 @@ def cli(cmd='status',*args):
         action,commit=args
         if action not in ('publish','update') or not re.fullmatch('[0-9a-f]{40}',commit):raise ValueError('use publish/update and the full reviewed commit')
         if commit!=git('rev-parse','HEAD' if action=='publish' else 'origin/main'):raise ValueError('head changed')
-        (DATA/('publish-head' if action=='publish' else 'approved-head')).write_text(commit)
+        if action=='publish':monitor.enqueue(commit)
+        else:(DATA/'approved-head').write_text(commit)
         return action
     if cmd=='lab-list':return overview()
     if cmd=='lab-new':return new(trials(),*args)
@@ -74,7 +88,7 @@ def cli(cmd='status',*args):
     if cmd=='lab-decide':return decide(trials(),*args)
     if cmd=='lab-history':
         db=trials()
-        return {t:[dict(x) for x in db.execute('SELECT * FROM '+t)] for t in ['trial','evidence','changes']}
+        return {t:[dict(x) for x in db.execute('SELECT * FROM '+t)] for t in ['trial','evidence','changes','sample']}
     if cmd=='lab-propose':
         key=args[0];db=trials()
         row=db.execute("SELECT * FROM trial WHERE id=? AND stage='采纳'",(key,)).fetchone()

@@ -69,3 +69,23 @@ Windows 可运行 hub/schedule.ps1 注册每日 17:45 本机任务。任务用�
 运行 python hub/app.py bookmarks 查看完整清单。工作台按留待继续、待核对、有空再看、已处理或静默分组。检索索引中本人明确的留存表达先进入候选，不读取他人建议生成任务。关键词可能漏判或误判。页面不展示候选原话，使用 bookmarks context 编号 在本机核对。用 bookmarks save 编号 open 学科 问题 原因 建议 保存，纯兴趣换成 someday。忽略误报用 bookmarks ignore 编号。日常命令见 study-bookmarks。用 render 重建本机设置中的页面。
 
 lab-stage 名称 做法 衡量方法 依据 停止条件 会将去重后的候选放入暂存区，每个 ISO 周最多一个。lab-queue 查看。暂存不执行，评估后可转试用、休眠或停用。用户直接新建试验仍可用 lab-new。周复盘按授权范围把已核实的发现写入本地数据库。自动发现不创建额外后台任务，不发布候选。
+
+## 无需打开 AI 客户端的本机巡检
+
+在已核对过的仓库执行 python hub/monitor.py scan 建立基线，再执行 python hub/monitor.py install-hooks 及 PowerShell 脚本 hub/watch.ps1。后者按当前登录用户每十分钟运行 tick，可用 -Remove 注销。原来的每日索引任务仍单独运行。未开机期间无法实时运行。巡检只读个人技能内的常用文本和代码文件，跳过隐藏目录、链接和二进制文件。变化会保存私有 ZIP 和检查历史，不主动清理，需留意磁盘空间。无需 GitHub 就能建立本机快照。
+
+仓库提交前自动运行隐私规则、清单校验、单元测试和空白检查。只在已逐项审阅、允许公开的提交正文单独写一行 Aestas-Public: yes，提交后会排队。也可运行 python hub/app.py approve publish <完整提交号>，然后 python hub/maintenance.py。只接受干净 main 上紧随 origin/main 的单个普通提交。断网保留队列，分叉或有本机冲突时人工核对，不强推。私有变更不会自动复制进仓库。检查结果见工作台的版本页，队列位于私有目录 publish-head。钩子只在安装它的本地仓库生效。
+
+## 本机检索
+
+默认无需模型。可在 Python 3.14 环境安装 numpy、onnxruntime 和 tokenizers，再运行 python hub/app.py model-setup 下载并核验固定版本的 Xenova/bge-small-zh-v1.5 量化文件。首次下载联网，检索在本机完成。每天 refresh 增量更新向量，手动重算缺失项用 index。MCP 使用的解释器也需安装依赖。search 混合关键词、向量和已有 Wiki 链接，search-terms 只用关键词，search-exact 只查原句。命令后跟引号包围的问题和可选来源。发生模型错误时自动退回关键词。相似内容可能无关，依据以返回的原文和出处为准。forget 会同步删除不再引用的向量，旧备份另行管理。
+
+## 方法对照
+
+先用 lab-stage 暂存，lab-decide ID 试用 理由 启动。每个场景内使用难度相近的不同任务，交替安排新旧顺序，按实际投入秒数和自报费力程度（1 到 5）登记。下例仅作模拟。
+
+    python hub/app.py lab-sample ID 练习 组1 A 题1 pass 90 3 simulation
+    python hub/app.py lab-sample ID 练习 组1 B 题2 pass 75 2 simulation
+    python hub/app.py lab-compare ID
+
+真实记录用 real，失败用 fail。A 为原方法，B 为新方法。任务名不可重复。模拟、未配齐组均不贡献差值。每个场景至少两组完整对照，B 全对、平均时间和费力程度不增加且至少一项改善，另有两条独立任务证据（至少一次迁移），无反例，才允许 lab-decide ID 条件采纳 练习。条件只限写明的场景。门槛是试行规则，不能证明因果。反例会取消资格并提示检查，60 天无活动建议休眠。程序不会自行修改正式技能。lab-history 保留决策和样本。旧记录没有真实用时或反馈时保留空白。

@@ -147,6 +147,8 @@ def forget(db,source,thread):
     with db:
         db.execute('INSERT OR IGNORE INTO ignored VALUES(?,?)',(source,thread))
         db.execute('DELETE FROM msg WHERE channel=? AND thread=?',(source,thread))
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='vec'").fetchone():
+            db.execute('DELETE FROM vec WHERE fp NOT IN (SELECT fingerprint FROM msg)')
 
 def search(db,q,sources,limit=5,role='user'):
     if len(q.strip())<2 or not sources or role not in ['user','assistant','note','any']:return []
