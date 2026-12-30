@@ -90,6 +90,12 @@ def after_commit():
 def tick():
     from app import dashboard,SETTINGS
     info=scan()
+    if (DATA/'portable.json').exists():
+        try:
+            import portable
+            info['portable']=portable.update()
+        except Exception as exc:
+            info['portable']={'error':type(exc).__name__}
     waiting=any((DATA/k).exists() for k in ('publish-head','approved-head'))
     if waiting:info['sync']=release.daily()
     save(DATA/'watch-run.json',dict(time=now(),**info))

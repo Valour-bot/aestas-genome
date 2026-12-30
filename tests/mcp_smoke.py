@@ -22,6 +22,8 @@ async def check():
                 if not args:assert names==['access_scope'];continue
                 r=await client.call_tool('search_memory',{'query':'example'})
                 assert not r.isError and 'example codex' in str(r.content) and 'antigravity' not in str(r.content)
+                blocked=await client.call_tool('search_memory',{'query':'example','source':'antigravity'})
+                assert not blocked.isError and not blocked.content
                 for n in ('get_learning_state','get_open_questions','get_preferences','access_scope'):
                     assert not (await client.call_tool(n,{})).isError
                 assert not (await client.call_tool('record_evidence',{'summary':'test'})).isError
