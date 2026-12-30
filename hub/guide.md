@@ -63,3 +63,9 @@ Windows 可运行 hub/schedule.ps1 注册每日 17:45 本机任务。任务用�
 ## MCP
 
 在独立虚拟环境中安装 hub/requirements.txt。客户端用标准输入输出启动该环境的 Python，参数为 -B、hub/bridge.py 的绝对路径、--allow 和需要的来源或权限。可用来源有 codex、antigravity、wiki、chatgpt、claude、cursor、generic。额外能力是 bookmarks、learning、preferences、inbox。默认只返回授权范围。preferences 只读 notes/shared-preferences.md，inbox 仅新增待核实建议。不授权可写工具时省略 inbox。按客户端设置不同参数。不要给不信任的客户端本地文件或命令执行权限，MCP 不能隔离有操作系统访问权的程序。运行 tests/mcp_smoke.py 可验证协议和权限。
+
+## 保留记录与暂存
+
+运行 python hub/app.py bookmarks 查看完整清单。工作台按留待继续、待核对、有空再看、已处理或静默分组。检索索引中本人明确的留存表达先进入候选，不读取他人建议生成任务。关键词可能漏判或误判。页面不展示候选原话，使用 bookmarks context 编号 在本机核对。用 bookmarks save 编号 open 学科 问题 原因 建议 保存，纯兴趣换成 someday。忽略误报用 bookmarks ignore 编号。日常命令见 study-bookmarks。用 render 重建本机设置中的页面。
+
+lab-stage 名称 做法 衡量方法 依据 停止条件 会将去重后的候选放入暂存区，每个 ISO 周最多一个。lab-queue 查看。暂存不执行，评估后可转试用、休眠或停用。用户直接新建试验仍可用 lab-new。周复盘按授权范围把已核实的发现写入本地数据库。自动发现不创建额外后台任务，不发布候选。

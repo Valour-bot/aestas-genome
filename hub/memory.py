@@ -87,7 +87,7 @@ skip=re.compile(r'不要记录|不许记录|不要入档|别记下|不要保存|
 sensitive=re.compile(r'BEGI[N] .*PRIVATE KEY|(?:access[_-]?token|api[_-]?key|password|secret|密码|口令|验证码|授权码|cookie|bearer|密钥)\s*[:=： ]|(?:gh[pousr]_|github_pat_|sk-)[\w-]{12,}|https?://\S+[?&](?:token|key|sign|auth)=|\b[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}\b|(?<!\d)1[3-9]\d{9}(?!\d)',re.I)
 def add(db,source,p):
     key=sha((source+str(p)).encode())
-    stat=p.stat();version=f'v4-{stat.st_size}-{stat.st_mtime_ns}'
+    stat=p.stat();version=f'v5-{stat.st_size}-{stat.st_mtime_ns}'
     if db.execute('SELECT 1 FROM files WHERE id=? AND version=?',(key,version)).fetchone():return key,False
     blocked={x[0] for x in db.execute('SELECT thread FROM ignored WHERE channel=?',(source,))}
     with db:
@@ -97,6 +97,8 @@ def add(db,source,p):
         for thread,pos,stamp,role,s in messages(source,p):
             if thread in blocked:continue
             s=s.strip()
+            if source=='codex' and role=='user' and s.startswith('# Files mentioned by the user:') and s.count('# My request:')==1:
+                s=s.split('# My request:',1)[1].split('<image ')[0].strip()
             if role=='user':hide[thread]=bool(skip.search(s) or sensitive.search(s))
             if not s or hide.get(thread) or sensitive.search(s) or skip.search(s) or len(s)>16000:continue
             quoted=bool(re.search(r'(?m)^\s*>|```|以下是.{0,8}(回答|原文)|转发|引用|ChatGPT 说|@\[(?:Quote|引用)\]|<quoted',s))

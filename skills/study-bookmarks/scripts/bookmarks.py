@@ -1,6 +1,6 @@
 from pathlib import Path
 from datetime import date, timedelta
-import json, sqlite3, sys
+import json, sqlite3, sys, os
 
 def run(db, action, *args, today=None):
     day = today or date.today()
@@ -24,12 +24,12 @@ def run(db, action, *args, today=None):
             db.execute("UPDATE items SET state='open',due=? WHERE id=?",(str(day+timedelta(days=1)),key))
         elif action=="remind":
             if not db.execute("UPDATE items SET state='shown' WHERE id=? AND state='open' AND due<=?",(key,stamp)).rowcount: return []
-        elif action in ("mute","done"):
+        elif action in ("mute","done","someday"):
             db.execute("UPDATE items SET state=? WHERE id=?",(action,key))
         else: raise ValueError(action)
         return [dict(x) for x in db.execute("SELECT * FROM items WHERE id=?",(key,))]
 
 if __name__=="__main__":
-    folder=Path.home()/".codex"/"private-reviews"
+    folder=Path(os.getenv("CODEX_HOME",Path.home()/".codex"))/"private-reviews"
     folder.mkdir(parents=True,exist_ok=True)
     print(json.dumps(run(sqlite3.connect(folder/"study-bookmarks.sqlite"),*sys.argv[1:]),ensure_ascii=False))

@@ -5,6 +5,8 @@ from memory import SETTINGS,DATA,PRIVATE,WIKI,CODEX,connect,search,forget,refres
 from versions import ROOT,BASE,SKILLS,git,catalog,status,install,rollback,build,export_private,restore_private,migrate,stage_skill
 from lab import trials,overview,new,record,decide
 from release import daily,audit
+from shelf import dashboard_items,handle
+from lab import stage,queue
 
 def read(p):
     return json.loads(p.read_text('utf8')) if p.exists() else {}
@@ -18,7 +20,7 @@ def dashboard(out):
     except (OSError,subprocess.SubprocessError):log=[]
     sync=read(DATA/'sync.json'); info=read(DATA/'refresh.json')
     db=connect()
-    data=dict(installed=sum(1 for p in SKILLS.glob('*/SKILL.md') if not p.parent.name.startswith('.')),skills=skills,lab=overview(),counts=counts(db),book=bookmarks(),time=datetime.now().strftime('%Y-%m-%d %H:%M'),log=log,cmd='python "'+str(ROOT/'hub/app.py')+'"',
+    data=dict(installed=sum(1 for p in SKILLS.glob('*/SKILL.md') if not p.parent.name.startswith('.')),skills=skills,lab=overview(),counts=counts(db),book=dashboard_items(db),time=datetime.now().strftime('%Y-%m-%d %H:%M'),log=log,cmd='python "'+str(ROOT/'hub/app.py')+'"',
       syncText={'aligned':'GitHub 主分支与本地仓库一致。','review':'远端版本有差异，等待核对。','updated':'已安装核准版本。','published':'已发布。','offline or blocked':'远端检查未完成。'}.get(sync.get('sync'),''),details=json.dumps(sync,ensure_ascii=False),
       report='最近一次扫描 · 更新 {} 个文件，跳过未变 {} 个，异常 {} 个。'.format(info.get('updated',0),info.get('unchanged',0),len(info.get('errors',[]))))
     db.close()
@@ -37,6 +39,9 @@ def scan():
     finally:db.close()
 def cli(cmd='status',*args):
     DATA.mkdir(parents=True,exist_ok=True)
+    if cmd=='bookmarks':return handle(connect(),*args)
+    if cmd=='lab-stage':return stage(trials(),*args)
+    if cmd=='lab-queue':return queue(trials())
     if cmd=='status':return dict(skills=status(),sync=read(DATA/'sync.json'),sources=counts(connect()))
     if cmd=='refresh':return scan()
     if cmd=='daily':
@@ -44,6 +49,7 @@ def cli(cmd='status',*args):
         sync=daily()
         out=dashboard(os.getenv('AESTAS_PAGE') or SETTINGS.get('page') or DATA/'dashboard.html')
         return dict(scan=stats,sync=sync,page=out)
+    if cmd=='render':return dashboard(os.getenv('AESTAS_PAGE') or SETTINGS.get('page') or DATA/'dashboard.html')
     if cmd=='dashboard':return dashboard(args[0] if args else DATA/'dashboard.html')
     if cmd=='search':
         return search(connect(),args[0],list(args[1:]) or sorted(set(x[0] for x in roots())),5,'any')
