@@ -7,7 +7,7 @@
 <section class="stats" id="stats"></section><nav id="nav"></nav><main id="main"></main><footer>本机快照 · 只显示统计和学习清单，不嵌入聊天原文。展开条目查看说明，刷新索引后重新打开此页。</footer>
 <script>
 const data=__PAYLOAD__, el=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const names=['概览','技能','记忆来源','实验','书签','版本与迁移'],s=data.skills,ok=s.filter(x=>x.state=='same').length,total=data.counts.reduce((x,y)=>x+y.records,0);
+const names=['概览','技能','记忆来源','实验','书签','版本与迁移','资源监控'],s=data.skills,ok=s.filter(x=>x.state=='same').length,total=data.counts.reduce((x,y)=>x+y.records,0);
 const states={same:'与发行版一致',incoming:'可更新',local:'本地已改',missing:'未安装',conflict:'需核对'};
 const tag=(x,b=false)=>'<i class="'+(b?'alt':'')+'">'+esc(x)+'</i>';
 const row=(x,y,z='')=>'<div class="line"><div><strong>'+esc(x)+'</strong><div class="sub">'+esc(y)+'</div></div>'+z+'</div>';
@@ -37,6 +37,25 @@ const active=t=>['open','shown'].includes(t.state);
 const book=(list=data.book.filter(active),full=false)=>list.map(t=>row(t.question,t.topic+' · '+t.saved,tag(groups[t.state]||t.state,t.state==='candidate'))+(full?'<p>'+esc(t.action||'遇到相关问题时再接着看。')+'</p><details><summary>为什么保留 · '+esc(t.source)+'</summary><p>'+esc(t.reason||'手工登记，尚无额外判断。')+'</p><small>编号 '+esc(t.id)+'</small></details>':'')).join('')||'这一组暂无记录';
 const tabs=[['全部',()=>true],['留待继续',active],['有空再看',t=>t.state==='someday'],['待核对',t=>t.state==='candidate'],['已处理或静默',t=>['done','mute'].includes(t.state)]];
 const versions=()=>data.log.map(t=>row(t.slice(8),t.slice(0,8))).join('');
+function resources(){
+ const r=data.resources||{}, num=(x,u='')=>x==null?'暂无采样':x+u;
+ const stamp=x=>x?new Date(x).toLocaleString():'尚未采样';
+ const retry=r.retry||{};
+ return '<p class="sub">本机快照 · '+esc(stamp(r.time))+'　统计按本地日期重置。重新加载页面可读取最近写入的快照。</p>'+
+ '<div class="grid">'+panel('监听进程',
+ row('主进程内存','当前工作集',tag(num(r.main_mb,' MiB')))+
+ row('向量模型',r.model?'空闲 15 分钟后释放':'未驻留',tag(num(r.model_mb,' MiB')))+
+ row('主进程 CPU','最近 '+num(r.span,' 秒')+' · 占整机算力',tag(num(r.cpu,'%')))+
+ '<p class="sub">不含其他客户端的模型进程。模型内存单列，CPU 仅统计监听主进程。</p>')+
+ panel('今天处理了什么',row('监听批次','合并连续写入，含兜底检查',tag(num(r.batches)))+
+ row('更新文件','含追加和改写',tag(num(r.files)))+row('跳过未变化文件','累计检查次数，非去重文件数',tag(num(r.skipped)))+
+ row('新编码文本','重复内容复用已有向量',tag(num(r.encoded)))+row('无需重新编码','聊天检查批次',tag(num(r.idle_batches)))+
+ row('模型启动 / 工作台更新','按需运行',tag(num(r.starts)+' / '+num(r.renders))))+
+ panel('同步与异常',row('后台重试',retry.due?'下次检查 '+stamp(retry.due*1000):'暂无等待重试的提交',tag(num(r.retries)))+
+ row('异常批次',r.last_error?stamp(r.last_error.time)+' · '+r.last_error.reason:'尚无异常记录',tag(num(r.failures))))+
+ panel('整理前筛选',data.gates.map((g,i)=>row(i?'每周复盘':'每日联想',stamp(g.time),tag(!g.time?'等待运行':g.run?g.candidates+' 条候选':'跳过整理'))).join('')+
+ '<p class="sub">使用本地索引。空批次提前结束，启动定时任务仍可能产生模型用量。</p>')+'</div>'
+}
 function view(n){
  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.go===n)));
  let h='';
@@ -46,6 +65,7 @@ function view(n){
  if(n===3)h=panel('对照结果',comparisons())+panel('方法试验',lab()+'<p>试用不等于采纳。需要不同任务的独立表现和迁移证据。出现反例时先保留分歧，负面实验也保留原因。</p>'+cmd('lab-list'));
  if(n===4)h=panel('保留记录','<p>优先接上当前问题。兴趣和待核对项不会触发提醒。未见后续不代表没学会。</p><nav id="shelf">'+tabs.map(([name,fn],i)=>'<button data-kind="'+i+'">'+name+' '+data.book.filter(fn).length+'</button>').join('')+'</nav><div id="entries"></div>');
  if(n===5)h=panel('自动巡检',watchInfo())+panel('版本与同步',versions()+cmd('status')+cmd('daily')+'<p>'+esc(data.details)+'</p>')+'<div class="panel"><h2>迁移到另一台电脑</h2><p>先导出到你信任的加密磁盘。下面的 ZIP 包含私人数据，不上传 GitHub。默认不含聊天索引。</p>'+cmd('export E:/private.zip')+cmd('restore E:/private.zip E:/preview')+'<p>恢复到新目录供核对，不覆盖现有笔记。激活步骤见仓库文档。</p></div>';
+ if(n===6)h=resources();
  el('main').innerHTML=h;
  if(n===4){
  const filter=i=>{el('entries').innerHTML=book(data.book.filter(tabs[i][1]),true);document.querySelectorAll('#shelf button').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.kind===i)))};
@@ -53,5 +73,5 @@ function view(n){
 
  if(n===1){function render(){const q=el('filter').value.toLowerCase();el('list').innerHTML=s.filter(t=>(t.name+t.desc).toLowerCase().includes(q)).map(t=>row(t.name,t.desc,tag(states[t.state],t.state!='same'))+'<details><summary>查看规则 · '+esc(t.area)+'</summary><pre>'+esc(t.body)+'</pre></details>').join('')||'没有匹配的技能'}el('filter').oninput=render;render()}
 }
-document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b)view(+b.dataset.go)});view(location.hash==="#bookmarks"?4:location.hash==="#lab"?3:0)
+document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b)view(+b.dataset.go)});view(location.hash==="#resources"?6:location.hash==="#bookmarks"?4:location.hash==="#lab"?3:0)
 </script></html>

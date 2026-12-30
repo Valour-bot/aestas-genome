@@ -11,20 +11,35 @@ import retrieval,monitor,evaluation
 
 def read(p):
     return json.loads(p.read_text('utf8')) if p.exists() else {}
+def recent_log():
+    cache=DATA/'history.json'
+    try:
+        base=ROOT/'.git'
+        head=(base/'HEAD').read_text().strip()
+        if head.startswith('ref: '):
+            ref=base/head[5:]
+            head=ref.read_text().strip() if ref.exists() else str((base/'packed-refs').stat().st_mtime_ns)+head
+        prior=read(cache)
+        if head==prior.get('head'):return prior['log']
+        log=git('log','-4','--format=%h %s').splitlines()
+        save(cache,dict(head=head,log=log))
+        return log
+    except (OSError,subprocess.SubprocessError):return []
+
 def dashboard(out):
     table=status()
     skills=[]
     for n,v in table.items():
         text=(ROOT/v['area']/n/'SKILL.md').read_text('utf-8-sig')
         skills.append(dict(**v,name=n,desc=text.split('description:',1)[1].splitlines()[0].strip(),body=text.split('---',2)[2].strip()))
-    try:log=git('log','-4','--format=%h %s').splitlines()
-    except (OSError,subprocess.SubprocessError):log=[]
+    log=recent_log()
     sync=read(DATA/'sync.json'); info=read(DATA/'refresh.json')
     db=connect()
     data=dict(installed=sum(1 for p in SKILLS.glob('*/SKILL.md') if not p.parent.name.startswith('.')),skills=skills,lab=overview(),counts=counts(db),book=dashboard_items(db),time=datetime.now().strftime('%Y-%m-%d %H:%M'),log=log,cmd='python "'+str(ROOT/'hub/app.py')+'"',
       syncText={'aligned':'GitHub 主分支与本地仓库一致。','review':'远端版本有差异，等待核对。','updated':'已安装核准版本。','published':'已发布。','offline or blocked':'远端检查未完成。'}.get(sync.get('sync'),''),details=json.dumps(sync,ensure_ascii=False),
       report='最近一次扫描 · 更新 {} 个文件，跳过未变 {} 个，异常 {} 个。'.format(info.get('updated',0),info.get('unchanged',0),len(info.get('errors',[]))))
-    data.update(live=read(DATA/"live.json"),watch=read(DATA/'watch.json').get('last',{}),run=read(DATA/'watch-run.json'),
+    if sync.get('time'):data['syncText']+=' 上次核对 '+sync['time'][:10]+'。'
+    data.update(gates=[read(DATA/('gate-'+k+'.json')) for k in ('day','week')],resources=read(DATA/'resources.json'),live=read(DATA/"live.json"),watch=read(DATA/'watch.json').get('last',{}),run=read(DATA/'watch-run.json'),
         error=read(DATA/'monitor-error.json'),queued=[k for k in ('publish-head','approved-head') if (DATA/k).exists()],
         vectors=read(DATA/'vectors.json'),bench=read(DATA/'benchmark.json'),comparisons=evaluation.review(trials()))
     db.close()
@@ -32,7 +47,7 @@ def dashboard(out):
     out=Path(out)
     if out.resolve().is_relative_to(ROOT):raise ValueError('dashboard must be outside checkout')
     out.parent.mkdir(parents=True,exist_ok=True)
-    temp=out.with_suffix('.tmp');temp.write_text(html,encoding='utf8');temp.replace(out)
+    temp=out.with_suffix('.'+str(os.getpid())+'.tmp');temp.write_text(html,encoding='utf8');temp.replace(out)
     return str(out)
 def scan():
     db=connect()
@@ -49,8 +64,8 @@ def cli(cmd='status',*args):
     if cmd=='lab-queue':return queue(trials())
     if cmd=='status':return dict(skills=status(),sync=read(DATA/'sync.json'),sources=counts(connect()))
     if cmd=='refresh':return scan()
-    if cmd=='daily':
-        sync=daily()
+    if cmd in ('daily','scheduled'):
+        sync=daily() if cmd=='daily' or any((DATA/k).exists() for k in ('publish-head','approved-head')) else read(DATA/'sync.json')
         stats=scan()
         stats['skills']=monitor.scan()
         stats['review']=evaluation.review(trials())

@@ -13,7 +13,7 @@ def safe(root,name):
     if not p.resolve().is_relative_to(root.resolve()) or any(q.is_symlink() for q in (p,*p.parents) if q!=root):raise ValueError('outside root')
     return p
 def git(*args,root=ROOT):
-    return subprocess.run(['git','-C',str(root),*args],capture_output=True,check=True,text=True,encoding='utf8',timeout=35,env={**os.environ,'GIT_TERMINAL_PROMPT':'0','GCM_INTERACTIVE':'never'}).stdout.strip()
+    return subprocess.run(['git','-C',str(root),*args],creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),capture_output=True,check=True,text=True,encoding='utf8',timeout=35,env={**os.environ,'GIT_TERMINAL_PROMPT':'0','GCM_INTERACTIVE':'never'}).stdout.strip()
 
 def build(root=ROOT):
     result={}

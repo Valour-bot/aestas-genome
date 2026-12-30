@@ -6,8 +6,9 @@ import release
 
 def read(p):return json.loads(p.read_text('utf8')) if p.exists() else {}
 
-def inventory(root):
-    found={}
+def inventory(root,cache=None):
+    found={};prior=dict(cache or {})
+    if cache is not None:cache.clear()
     if not root.exists():return found
     for d in sorted(root.iterdir()):
         if d.name.startswith('.') or not d.is_dir() or d.is_symlink() or not d.resolve().is_relative_to(root.resolve()):continue
@@ -15,13 +16,17 @@ def inventory(root):
             if not p.is_file() or p.is_symlink() or not p.resolve().is_relative_to(d.resolve()):continue
             if any(k.startswith('.') or k=='__pycache__' for k in p.relative_to(d).parts):continue
             if p.suffix not in {'.py','.md','.json','.txt','.yaml','.yml','.html','.ps1'} and p.name!='LICENSE':continue
-            found[p.relative_to(root).as_posix()]=sha(p.read_bytes())
+            k=p.relative_to(root).as_posix()
+            st=p.stat();key=[st.st_mtime_ns,st.st_size,st.st_ino]
+            v=prior[k][-1] if k in prior and prior[k][:-1]==key else sha(p.read_bytes())
+            found[k]=v
+            if cache is not None:cache[k]=key+[v]
     return found
 
-def scan(root=SKILLS,data=DATA):
+def scan(root=SKILLS,data=DATA,cache=None):
     data.mkdir(parents=True,exist_ok=True)
     record=data/'watch.json';old=read(record)
-    before=old.get('files',{});after=inventory(root)
+    before=old.get('files',{});after=inventory(root,cache)
     changes={k:'deleted' if k not in after else 'added' if k not in before else 'modified'
              for k in set(before)|set(after) if before.get(k)!=after.get(k)}
     if before and not root.is_dir():raise ValueError('skill root unavailable')
@@ -98,8 +103,9 @@ def tick():
             info['portable']={'error':type(exc).__name__}
     waiting=any((DATA/k).exists() for k in ('publish-head','approved-head'))
     if waiting:info['sync']=release.daily()
-    save(DATA/'watch-run.json',dict(time=now(),**info))
-    if waiting or info['changed'] or (DATA/'commit-status.json').exists() or SETTINGS.get('page'):
+    if info['changed'] or waiting or info.get('portable',{}).get('changed') or not (DATA/'watch-run.json').exists():
+        save(DATA/'watch-run.json',dict(time=now(),**info))
+    if waiting or info['changed'] or (DATA/'commit-status.json').exists() or info.get('portable',{}).get('changed'):
         dashboard(SETTINGS.get('page',DATA/'dashboard.html'))
         (DATA/'commit-status.json').unlink(missing_ok=True)
     return info

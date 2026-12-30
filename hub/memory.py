@@ -166,7 +166,7 @@ def refresh(db,sources=None,channels=None):
     active=set();seen=set()
     agdb=HOME/'.gemini/antigravity/conversation_summaries.db'
     allowed=None
-    if sources is None and agdb.is_file():
+    if sources is None and (not channels or 'antigravity' in channels) and agdb.is_file():
         with contextlib.closing(sqlite3.connect(agdb.as_uri()+'?mode=ro',uri=True)) as catalog:
             allowed={r[0] for r in catalog.execute('SELECT conversation_id FROM conversation_summaries WHERE nesting_depth=0')}
     for name,root,pattern in sources if sources is not None else roots():

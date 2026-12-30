@@ -22,6 +22,19 @@ def network(*args):
             time.sleep(2**attempt)
 
 def daily():
+    # Serialize watcher retries and explicit or scheduled maintenance.
+    if os.name!='nt':return _daily()
+    import msvcrt
+    with (DATA/'sync.lock').open('a+b') as lock:
+        lock.seek(0)
+        try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+        except OSError:return dict(sync='busy',time=now())
+        try:return _daily()
+        finally:
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(),msvcrt.LK_UNLCK,1)
+
+def _daily():
     out={'time':now(),'outgoing':[],'unknown':[],'conflicts':[]}
     table=status()
     from versions import SKILLS

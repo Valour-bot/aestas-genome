@@ -93,7 +93,7 @@ def deploy(config,python,data=DATA,*,enable=False):
             write(m,(json.dumps(conf,ensure_ascii=False,indent=2)+'\n').encode())
     result=dict(config=str(config),python=str(python),files=hashes,spec=spec if key not in conflicts else old.get('spec'),
                 conflicts=conflicts,changed=changed)
-    save(state,result)
+    if result!=old:save(state,result)
     return dict(changed=changed,conflicts=conflicts,skills=sum(p.endswith('/SKILL.md') and p.split('/')[1] not in protected for p in hashes))
 
 def update():
