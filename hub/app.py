@@ -24,7 +24,7 @@ def dashboard(out):
     data=dict(installed=sum(1 for p in SKILLS.glob('*/SKILL.md') if not p.parent.name.startswith('.')),skills=skills,lab=overview(),counts=counts(db),book=dashboard_items(db),time=datetime.now().strftime('%Y-%m-%d %H:%M'),log=log,cmd='python "'+str(ROOT/'hub/app.py')+'"',
       syncText={'aligned':'GitHub 主分支与本地仓库一致。','review':'远端版本有差异，等待核对。','updated':'已安装核准版本。','published':'已发布。','offline or blocked':'远端检查未完成。'}.get(sync.get('sync'),''),details=json.dumps(sync,ensure_ascii=False),
       report='最近一次扫描 · 更新 {} 个文件，跳过未变 {} 个，异常 {} 个。'.format(info.get('updated',0),info.get('unchanged',0),len(info.get('errors',[]))))
-    data.update(watch=read(DATA/'watch.json').get('last',{}),run=read(DATA/'watch-run.json'),
+    data.update(live=read(DATA/"live.json"),watch=read(DATA/'watch.json').get('last',{}),run=read(DATA/'watch-run.json'),
         error=read(DATA/'monitor-error.json'),queued=[k for k in ('publish-head','approved-head') if (DATA/k).exists()],
         vectors=read(DATA/'vectors.json'),bench=read(DATA/'benchmark.json'),comparisons=evaluation.review(trials()))
     db.close()
