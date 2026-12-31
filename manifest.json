@@ -4,14 +4,14 @@
     "knowledge-tree": {
       "area": "companion",
       "files": {
-        "SKILL.md": "08781eb91ed74aa6a9e5af6df942b3beb76a6d99c43bf9c233a6231e09b5b22f",
+        "SKILL.md": "3c22ed36069f2408c232ad1aa92b1d516554423330ad7ab0264d292e185a8925",
         "agents/openai.yaml": "5377c996f8b91182e1dfc77060309c19883ebe0bd36b84e82cf833537305960e"
       }
     },
     "learn-with-me": {
       "area": "companion",
       "files": {
-        "SKILL.md": "96a2cb4db1afc4631a67b2ac7429b99d687fb238ed3324a3efc5b43fcf04e759",
+        "SKILL.md": "6cf2918ffd628eef4aa79040aaef137e5b5f501e867828134b2963c6009181d1",
         "agents/openai.yaml": "d37adb87b3a4c546033d46d47de132c8b54db31586315d48a49d3987c07c12b0"
       }
     },
