@@ -1,4 +1,4 @@
 interface:
   display_name: "把一个想法聊深"
-  short_description: "讨论一个观察、意象或猜想，寻找新角度或跨学科联系。单纯报近况时不展开。"
+  short_description: "一起琢磨想法，或在闲聊、学习、设计与工程中发现值得展开的联系。尊重只想分享或要短答的时刻。"
   default_prompt: "请使用 $think-with-me，和我一起把一个想法聊深。"

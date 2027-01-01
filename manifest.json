@@ -35,8 +35,8 @@
     "think-with-me": {
       "area": "companion",
       "files": {
-        "SKILL.md": "a03c8f497774265e0846a734c005a436efefb144be53c62399d137136064ccc7",
-        "agents/openai.yaml": "3452ced5c01e510f49521de7c6d9b5d66ca562858aafb1173084e763f5bd07a8"
+        "SKILL.md": "3af5677b70ba533419473f2ece101409e8a1e3489c2728e9cde92d4e2f2da75b",
+        "agents/openai.yaml": "c8ab274824503ecbc283cb7e9b30847b47e0e0d635abe7759c447c967e7d3fd7"
       }
     },
     "understand-me": {
