@@ -35,7 +35,7 @@
     "think-with-me": {
       "area": "companion",
       "files": {
-        "SKILL.md": "9971b0df2f3809d77cc53aa00deff3cb78170e5c582a60d625ffa5a845ec6b9c",
+        "SKILL.md": "a03c8f497774265e0846a734c005a436efefb144be53c62399d137136064ccc7",
         "agents/openai.yaml": "3452ced5c01e510f49521de7c6d9b5d66ca562858aafb1173084e763f5bd07a8"
       }
     },
